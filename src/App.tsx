@@ -25,6 +25,7 @@ import { FestivalDemandPage } from "./pages/festivals/FestivalDemandPage";
 import { CouponsPage } from "./pages/marketing/CouponsPage";
 import { BannersPage } from "./pages/marketing/BannersPage";
 import { HomepagePage } from "./pages/content/HomepagePage";
+import { FoundersFavouritePage } from "./pages/content/FoundersFavouritePage";
 import { TeamPage } from "./pages/content/TeamPage";
 import { ReviewsPage } from "./pages/reviews/ReviewsPage";
 import { InventoryPage } from "./pages/inventory/InventoryPage";
@@ -91,6 +92,7 @@ export default function App() {
         <Route path="marketing/coupons" element={<StaffOnly><CouponsPage /></StaffOnly>} />
         <Route path="marketing/banners" element={<StaffOnly><BannersPage /></StaffOnly>} />
         <Route path="content/homepage" element={<StaffOnly><HomepagePage /></StaffOnly>} />
+        <Route path="content/founders-favourite" element={<StaffOnly><FoundersFavouritePage /></StaffOnly>} />
         <Route path="content/team" element={<StaffOnly><TeamPage /></StaffOnly>} />
         <Route path="reviews" element={<StaffOnly><ReviewsPage /></StaffOnly>} />
         <Route path="inventory" element={<StaffOnly><InventoryPage /></StaffOnly>} />
