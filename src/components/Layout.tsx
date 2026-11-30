@@ -22,6 +22,7 @@ import {
   X,
   Home,
   Layers,
+  Star,
   Store,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
@@ -99,6 +100,7 @@ const NAV: NavGroup[] = [
     label: "Content",
     items: [
       { to: "/content/homepage", label: "Homepage", icon: Home },
+      { to: "/content/founders-favourite", label: "Founder's Favourite", icon: Star },
       { to: "/content/team", label: "Team", icon: UsersRound },
       { to: "/marketing/banners", label: "Banners", icon: Image },
     ],
@@ -126,6 +128,7 @@ const TITLE_MAP: Record<string, string> = {
   "/marketing/coupons": "Coupons",
   "/marketing/banners": "Banners",
   "/content/homepage": "Homepage",
+  "/content/founders-favourite": "Founder's Favourite",
   "/content/team": "Team",
   "/reviews": "Reviews",
   "/reports": "Reports",

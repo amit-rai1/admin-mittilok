@@ -18,6 +18,38 @@ import {
 } from "../../lib/api";
 import { toast } from "../../lib/toast";
 
+const MIN_IMAGE_EDGE = 800;
+const SQUARE_ASPECT_MIN = 0.75;
+const SQUARE_ASPECT_MAX = 1.35;
+
+function readImageSize(file: File): Promise<{ width: number; height: number } | null> {
+  return new Promise((resolve) => {
+    const url = URL.createObjectURL(file);
+    const image = new Image();
+    image.onload = () => {
+      URL.revokeObjectURL(url);
+      resolve({ width: image.naturalWidth, height: image.naturalHeight });
+    };
+    image.onerror = () => {
+      URL.revokeObjectURL(url);
+      resolve(null);
+    };
+    image.src = url;
+  });
+}
+
+function warnForImageSize(width: number, height: number): string | null {
+  const shortSide = Math.min(width, height);
+  const aspect = width / height;
+  if (shortSide > 0 && shortSide < MIN_IMAGE_EDGE) {
+    return "This photo is small and may look blurry on cards. Use 1200×1200 or larger.";
+  }
+  if (aspect < SQUARE_ASPECT_MIN || aspect > SQUARE_ASPECT_MAX) {
+    return "Use a square photo so the full plant fits on cards. Tall or wide shots get cropped.";
+  }
+  return null;
+}
+
 function mergeCategoryOption(list: Category[], currentId: number | null | undefined, fallbackName?: string | null) {
   if (!currentId) return list;
   if (list.some((c) => c.id === currentId)) return list;
@@ -142,6 +174,7 @@ export function ProductFormPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [imageHint, setImageHint] = useState("");
   const [useVariants, setUseVariants] = useState(false);
   const [seoOpen, setSeoOpen] = useState(false);
   const [slugTouched, setSlugTouched] = useState(false);
@@ -245,14 +278,25 @@ export function ProductFormPage() {
     if (!files?.length) return;
     setUploading(true);
     setError("");
+    setImageHint("");
     try {
+      const selected = Array.from(files);
+      const warnings: string[] = [];
+      for (const file of selected) {
+        const size = await readImageSize(file);
+        if (!size) continue;
+        const warning = warnForImageSize(size.width, size.height);
+        if (warning && !warnings.includes(warning)) warnings.push(warning);
+      }
+      setImageHint(warnings.join(" "));
+
       const uploaded: ProductImage[] = [];
-      for (const file of Array.from(files)) {
+      for (const file of selected) {
         const result = await uploadImage(file, "products");
         uploaded.push({
           url: result.path || result.url,
           alt: form.name || file.name,
-          displayOrder: (form.images?.length ?? 0) + uploaded.length,
+          displayOrder: (form.images ?? []).length + uploaded.length,
           isPrimary: false,
         });
       }
@@ -451,12 +495,17 @@ export function ProductFormPage() {
             Upload images
             <input
               type="file"
-              accept="image/*"
+              accept="image/jpeg,image/png,image/webp,image/*"
               multiple
               disabled={uploading}
               onChange={(e) => void onUploadImages(e.target.files)}
             />
           </label>
+          <p className="muted" style={{ margin: 0 }}>
+            Use a square photo, 1200×1200 px or larger (JPG, PNG, or WebP). Max 5 MB. Keep the plant in the
+            center; very tall or wide phone shots get cropped on cards.
+          </p>
+          {imageHint && <div className="alert">{imageHint}</div>}
           {uploading && <p className="muted">Uploading…</p>}
           <div className="image-gallery">
             {images.map((img, index) => (
