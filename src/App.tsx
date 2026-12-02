@@ -33,6 +33,7 @@ import { ReportsPage } from "./pages/reports/ReportsPage";
 import { SettingsPage } from "./pages/settings/SettingsPage";
 import { NotificationsPage } from "./pages/notifications/NotificationsPage";
 import { PartnersPage } from "./pages/partners/PartnersPage";
+import { PartnerVerificationPage } from "./pages/partners/PartnerVerificationPage";
 import { PartnerNurseryPage } from "./pages/partners/PartnerNurseryPage";
 import { isPartnerOnly } from "./lib/api";
 
@@ -70,6 +71,7 @@ export default function App() {
         <Route index element={<HomeRoute />} />
         <Route path="partner/nursery" element={<PartnerNurseryPage />} />
         <Route path="partners" element={<StaffOnly><PartnersPage /></StaffOnly>} />
+        <Route path="partners/:id/kyc" element={<StaffOnly><PartnerVerificationPage /></StaffOnly>} />
         <Route path="cart-interest/:vertical" element={<StaffOnly><CartInterestPage /></StaffOnly>} />
         <Route path="categories" element={<StaffOnly><CategoriesPage /></StaffOnly>} />
         <Route path="subcategories" element={<StaffOnly><SubcategoriesPage /></StaffOnly>} />

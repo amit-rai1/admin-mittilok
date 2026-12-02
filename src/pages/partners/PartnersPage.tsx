@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { EmptyState, ErrorBanner, LoadingState, PageHeader } from "../../components/Layout";
 import { api, formatDate, type PartnerNursery } from "../../lib/api";
 
@@ -70,8 +71,8 @@ export function PartnersPage() {
           {items.map((row) => (
             <div className="table-row cols-6" key={row.id}>
               <div>
-                <strong>{row.businessName}</strong>
-                <div className="muted">{row.ownerName}{row.isPlatformOwned ? " · Platform" : ""}</div>
+                <strong><Link to={`/partners/${row.id}/kyc`}>{row.businessName}</Link></strong>
+                <div className="muted">{row.ownerName}{row.isPlatformOwned ? " · Platform" : ""}{row.payoutEnabled ? " · Payouts on" : ""}</div>
               </div>
               <span>
                 {row.email}

@@ -91,6 +91,7 @@ export type PartnerNursery = {
   statusName: string;
   isPlatformOwned: boolean;
   isActive: boolean;
+  payoutEnabled?: boolean;
   reviewNotes?: string | null;
   createdAt: string;
   reviewedAt?: string | null;

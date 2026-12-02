@@ -135,6 +135,7 @@ const TITLE_MAP: Record<string, string> = {
   "/settings": "Settings",
   "/notifications": "Notifications",
   "/partners": "Partner nurseries",
+  "/partners/:id/kyc": "Seller verification",
   "/partner/nursery": "My nursery",
 };
 
