@@ -3,19 +3,10 @@ import { Link } from "react-router-dom";
 import { EmptyState, ErrorBanner, LoadingState, PageHeader } from "../../components/Layout";
 import { api, formatDate, type PartnerNursery } from "../../lib/api";
 
-const REVIEW_ACTIONS = [
-  { status: "UnderReview", label: "Under review" },
-  { status: "Approved", label: "Approve" },
-  { status: "Rejected", label: "Reject" },
-  { status: "Suspended", label: "Suspend" },
-] as const;
-
 export function PartnersPage() {
   const [items, setItems] = useState<PartnerNursery[]>([]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
-  const [busyId, setBusyId] = useState<number | null>(null);
-  const [notes, setNotes] = useState<Record<number, string>>({});
 
   async function load() {
     setLoading(true);
@@ -33,27 +24,11 @@ export function PartnersPage() {
     void load();
   }, []);
 
-  async function review(id: number, status: string) {
-    setBusyId(id);
-    setError("");
-    try {
-      await api(`/admin/partners/${id}/review`, {
-        method: "POST",
-        body: { status, notes: notes[id]?.trim() || null },
-      });
-      await load();
-    } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Unable to update application");
-    } finally {
-      setBusyId(null);
-    }
-  }
-
   return (
     <>
       <PageHeader
         title="Partner nurseries"
-        subtitle="Review applications. Approved partners sign in here with the PARTNER role — they never receive SUPER_ADMIN."
+        subtitle="Open an application to review the full filled KYC form. Approve or reject only after verifying each section."
       />
       <ErrorBanner message={error} />
       {loading ? (
@@ -84,25 +59,8 @@ export function PartnersPage() {
               </span>
               <span>{row.statusName || String(row.status)}</span>
               <span>{formatDate(row.createdAt)}</span>
-              <div style={{ display: "grid", gap: 8 }}>
-                <input
-                  placeholder="Notes"
-                  value={notes[row.id] ?? ""}
-                  onChange={(e) => setNotes((prev) => ({ ...prev, [row.id]: e.target.value }))}
-                />
-                <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-                  {REVIEW_ACTIONS.map((action) => (
-                    <button
-                      key={action.status}
-                      type="button"
-                      className="outline-button"
-                      disabled={busyId === row.id}
-                      onClick={() => void review(row.id, action.status)}
-                    >
-                      {action.label}
-                    </button>
-                  ))}
-                </div>
+              <div>
+                <Link className="primary-button" to={`/partners/${row.id}/kyc`}>Open application</Link>
               </div>
             </div>
           ))}
