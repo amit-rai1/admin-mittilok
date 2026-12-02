@@ -198,8 +198,8 @@ export function BannersPage() {
               <input value={form.subtitle ?? ""} onChange={(e) => setForm({ ...form, subtitle: e.target.value })} />
             </label>
             <label>
-              Desktop / tablet image *
-              <small className="muted">Recommended 1920×800 px (wide ~12:5). Used above 768px width.</small>
+              Desktop image *
+              <small className="muted">Recommended 1920×800 px (wide ~12:5). Used above 1024px width.</small>
               <input
                 type="file"
                 accept="image/*"
@@ -213,8 +213,8 @@ export function BannersPage() {
               </div>
             )}
             <label>
-              Mobile image (optional)
-              <small className="muted">Recommended 1080×1350 px (portrait ~4:5). Used at ≤768px; falls back to desktop image if empty.</small>
+              Mobile / tablet image (optional)
+              <small className="muted">Recommended 1080×1350 px (portrait ~4:5). Used on phones and tablets ≤1024px; falls back to the desktop image if empty.</small>
               <input
                 type="file"
                 accept="image/*"
