@@ -30,6 +30,7 @@ import { TeamPage } from "./pages/content/TeamPage";
 import { ReviewsPage } from "./pages/reviews/ReviewsPage";
 import { InventoryPage } from "./pages/inventory/InventoryPage";
 import { ReportsPage } from "./pages/reports/ReportsPage";
+import { TrafficPage } from "./pages/analytics/TrafficPage";
 import { SettingsPage } from "./pages/settings/SettingsPage";
 import { NotificationsPage } from "./pages/notifications/NotificationsPage";
 import { PartnersPage } from "./pages/partners/PartnersPage";
@@ -99,6 +100,7 @@ export default function App() {
         <Route path="reviews" element={<StaffOnly><ReviewsPage /></StaffOnly>} />
         <Route path="inventory" element={<StaffOnly><InventoryPage /></StaffOnly>} />
         <Route path="reports" element={<StaffOnly><ReportsPage /></StaffOnly>} />
+        <Route path="traffic" element={<StaffOnly><TrafficPage /></StaffOnly>} />
         <Route path="settings" element={<StaffOnly><SettingsPage /></StaffOnly>} />
         <Route path="notifications" element={<StaffOnly><NotificationsPage /></StaffOnly>} />
       </Route>

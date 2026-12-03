@@ -122,6 +122,23 @@ export type DashboardStats = {
   unreadNotifications: number;
 };
 
+export type SiteAnalyticsSummary = {
+  visitsToday: number;
+  pageViewsToday: number;
+  newAccountsToday: number;
+  visitsMonth: number;
+  pageViewsMonth: number;
+  newAccountsMonth: number;
+  totalCustomers: number;
+};
+
+export type SiteAnalyticsDay = {
+  date: string;
+  uniqueVisitors: number;
+  pageViews: number;
+  newAccounts: number;
+};
+
 export type CartVerticalUser = {
   userId: number;
   fullName?: string | null;

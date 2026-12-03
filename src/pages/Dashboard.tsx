@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Boxes, IndianRupee, Leaf, MessageSquare, ShoppingBag, Sprout, Users } from "lucide-react";
+import { Boxes, Eye, IndianRupee, Leaf, MessageSquare, ShoppingBag, Sprout, UserPlus, Users } from "lucide-react";
 import { EmptyState, ErrorBanner, LoadingState, PageHeader } from "../components/Layout";
+import { TrafficChart } from "../components/TrafficChart";
 import {
   api,
   formatMoney,
@@ -11,6 +12,8 @@ import {
   type InventoryItem,
   type Order,
   ORDER_STATUS,
+  type SiteAnalyticsDay,
+  type SiteAnalyticsSummary,
   statusClass,
 } from "../lib/api";
 
@@ -51,6 +54,8 @@ function CartUserList({
 
 export function DashboardPage() {
   const [stats, setStats] = useState<DashboardStats | null>(null);
+  const [traffic, setTraffic] = useState<SiteAnalyticsSummary | null>(null);
+  const [trafficDays, setTrafficDays] = useState<SiteAnalyticsDay[]>([]);
   const [cartInterest, setCartInterest] = useState<CartVerticalAnalytics | null>(null);
   const [orders, setOrders] = useState<Order[]>([]);
   const [lowStock, setLowStock] = useState<InventoryItem[]>([]);
@@ -62,17 +67,28 @@ export function DashboardPage() {
     async function load() {
       setLoading(true);
       try {
-        const [dash, orderPage, inventory, carts] = await Promise.all([
+        const to = new Date();
+        const from = new Date();
+        from.setDate(from.getDate() - 29);
+        const ymd = (d: Date) =>
+          `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+        const fromIso = ymd(from);
+        const toIso = ymd(to);
+        const [dash, orderPage, inventory, carts, summary, daily] = await Promise.all([
           api<DashboardStats>("/admin/dashboard"),
           api<{ items: Order[] }>("/admin/orders?page=1&pageSize=6"),
           api<{ items: InventoryItem[] }>("/admin/inventory?lowStockOnly=true&page=1&pageSize=6"),
           api<CartVerticalAnalytics>("/admin/dashboard/carts-by-vertical").catch(() => null),
+          api<SiteAnalyticsSummary>("/admin/analytics/summary").catch(() => null),
+          api<SiteAnalyticsDay[]>(`/admin/analytics/daily?from=${fromIso}&to=${toIso}`).catch(() => []),
         ]);
         if (cancelled) return;
         setStats(dash);
         setOrders(orderPage.items);
         setLowStock(inventory.items);
         setCartInterest(carts);
+        setTraffic(summary);
+        setTrafficDays(daily);
       } catch (caught) {
         if (!cancelled) setError(caught instanceof Error ? caught.message : "Unable to load dashboard");
       } finally {
@@ -91,6 +107,12 @@ export function DashboardPage() {
     ? [
         { label: "Orders", value: stats.totalOrders, hint: `${stats.pendingOrders} pending`, icon: ShoppingBag, tone: "mint" },
         { label: "Revenue today", value: formatMoney(stats.revenueToday), hint: `${formatMoney(stats.revenueMonth)} this month`, icon: IndianRupee, tone: "yellow" },
+        ...(traffic
+          ? [
+              { label: "Visits today", value: traffic.visitsToday, hint: `${traffic.pageViewsToday} page views today`, icon: Eye, tone: "mint" as const },
+              { label: "New accounts today", value: traffic.newAccountsToday, hint: `${traffic.totalCustomers} total customers`, icon: UserPlus, tone: "blue" as const },
+            ]
+          : []),
         { label: "Customers", value: stats.totalCustomers, hint: "Registered buyers", icon: Users, tone: "blue" },
         { label: "Needs attention", value: stats.lowStockProducts + stats.openEnquiries, hint: `${stats.lowStockProducts} low stock · ${stats.openEnquiries} enquiries`, icon: Boxes, tone: "coral" },
         ...(cartInterest
@@ -118,6 +140,21 @@ export function DashboardPage() {
           </article>
         ))}
       </section>
+
+      {trafficDays.length > 0 && (
+        <section className="panel" style={{ marginBottom: 12 }}>
+          <div className="panel-heading">
+            <div>
+              <p className="kicker">Traffic</p>
+              <h3>Last 30 days</h3>
+            </div>
+            <Link className="text-button" to="/traffic">
+              Daily table →
+            </Link>
+          </div>
+          <TrafficChart days={trafficDays} />
+        </section>
+      )}
 
       <div className="dashboard-grid">
         <section className="panel">

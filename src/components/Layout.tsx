@@ -1,6 +1,7 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import {
+  Activity,
   BarChart3,
   Boxes,
   CalendarDays,
@@ -93,6 +94,7 @@ const NAV: NavGroup[] = [
       { to: "/marketing/coupons", label: "Coupons", icon: Ticket },
       { to: "/notifications", label: "Notifications", icon: Megaphone },
       { to: "/reports", label: "Reports", icon: BarChart3 },
+      { to: "/traffic", label: "Traffic", icon: Activity },
       { to: "/settings", label: "Settings", icon: Settings },
     ],
   },
@@ -132,6 +134,7 @@ const TITLE_MAP: Record<string, string> = {
   "/content/team": "Team",
   "/reviews": "Reviews",
   "/reports": "Reports",
+  "/traffic": "Traffic",
   "/settings": "Settings",
   "/notifications": "Notifications",
   "/partners": "Partner nurseries",
