@@ -4,7 +4,7 @@ import { EmptyState, ErrorBanner, ListToolbar, LoadingState, PageHeader, Paginat
 import { DEFAULT_PAGE_SIZE, resultRange } from "../../lib/listPaging";
 import {
   api,
-  formatDate,
+  formatDateIst,
   formatMoney,
   ORDER_STATUS,
   PAYMENT_STATUS,
@@ -95,7 +95,7 @@ export function OrdersPage() {
           {(data?.items ?? []).map((order) => (
             <Link className="table-row cols-6 link-row" key={order.id} to={`/orders/${order.id}`}>
               <strong>{order.orderNumber}</strong>
-              <span>{formatDate(order.createdAt)}</span>
+              <span>{formatDateIst(order.createdAt)}</span>
               <span>{order.itemCount}</span>
               <span>{formatMoney(order.grandTotal)}</span>
               <span className={statusClass(PAYMENT_STATUS[order.paymentStatus] ?? "")}>

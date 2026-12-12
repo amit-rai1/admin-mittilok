@@ -896,9 +896,31 @@ export function formatMoney(value: number) {
   }).format(value || 0);
 }
 
+function parseApiUtc(value: string) {
+  const trimmed = value.trim();
+  if (/Z$|[+-]\d{2}:\d{2}$/.test(trimmed)) return new Date(trimmed);
+  if (trimmed.includes("T")) return new Date(`${trimmed}Z`);
+  return new Date(`${trimmed.replace(" ", "T")}Z`);
+}
+
 export function formatDate(value?: string | null) {
   if (!value) return "—";
   return new Date(value).toLocaleString("en-IN", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
+/** Order timestamps from the API are UTC; show Asia/Kolkata. */
+export function formatDateIst(value?: string | null) {
+  if (!value) return "—";
+  const date = parseApiUtc(value);
+  if (Number.isNaN(date.getTime())) return "—";
+  return date.toLocaleString("en-IN", {
+    timeZone: "Asia/Kolkata",
     day: "2-digit",
     month: "short",
     year: "numeric",

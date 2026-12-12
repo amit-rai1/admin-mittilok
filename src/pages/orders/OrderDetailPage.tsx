@@ -3,7 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { ErrorBanner, LoadingState, PageHeader } from "../../components/Layout";
 import {
   api,
-  formatDate,
+  formatDateIst,
   formatMoney,
   ORDER_STATUS,
   PAYMENT_STATUS,
@@ -69,7 +69,7 @@ export function OrderDetailPage() {
     <>
       <PageHeader
         title={order.orderNumber}
-        subtitle={`Placed ${formatDate(order.createdAt)}`}
+        subtitle={`Placed ${formatDateIst(order.createdAt)}`}
         actions={
           <Link className="outline-button" to="/orders">
             Back to orders
@@ -172,7 +172,7 @@ export function OrderDetailPage() {
                 <strong>{ORDER_STATUS[entry.status] ?? entry.status}</strong>
                 <small>{entry.note || "No note"}</small>
               </div>
-              <span>{formatDate(entry.createdAt)}</span>
+              <span>{formatDateIst(entry.createdAt)}</span>
             </div>
           ))}
         </div>
