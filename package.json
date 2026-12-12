@@ -9,11 +9,13 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@tinymce/tinymce-react": "^6.3.1",
     "@vitejs/plugin-react": "latest",
     "lucide-react": "latest",
     "react": "latest",
     "react-dom": "latest",
-    "react-router-dom": "^7.18.3"
+    "react-router-dom": "^7.18.3",
+    "tinymce": "^8.11.1"
   },
   "devDependencies": {
     "@types/react": "latest",

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { ErrorBanner, LoadingState, PageHeader } from "../../components/Layout";
 import { NumberField } from "../../components/NumberField";
+import { ProductDescriptionEditor } from "../../components/ProductDescriptionEditor";
 import {
   api,
   getErrorMessage,
@@ -723,12 +724,11 @@ export function ProductFormPage() {
 
         <section className="panel form-section">
           <h3>7. Description & highlights</h3>
-          <label>
+          <label className="product-desc-label">
             Description
-            <textarea
-              rows={5}
+            <ProductDescriptionEditor
               value={form.fullDescription ?? ""}
-              onChange={(e) => setForm((prev) => ({ ...prev, fullDescription: e.target.value }))}
+              onChange={(html) => setForm((prev) => ({ ...prev, fullDescription: html }))}
             />
           </label>
           <div className="highlight-list">
