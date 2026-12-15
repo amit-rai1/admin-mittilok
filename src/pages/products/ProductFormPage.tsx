@@ -18,6 +18,8 @@ import {
   type ProductImage,
 } from "../../lib/api";
 import { toast } from "../../lib/toast";
+import { usePartnerScope } from "../../lib/partnerScope";
+import { CommissionCallout } from "../../components/CommissionCallout";
 
 const MIN_IMAGE_EDGE = 800;
 const SQUARE_ASPECT_MIN = 0.75;
@@ -167,6 +169,7 @@ export function ProductFormPage() {
   const { id } = useParams();
   const isEdit = Boolean(id);
   const navigate = useNavigate();
+  const scope = usePartnerScope();
   const [form, setForm] = useState<ProductForm>(blank);
   const [roots, setRoots] = useState<Category[]>([]);
   const [subs, setSubs] = useState<Category[]>([]);
@@ -179,6 +182,14 @@ export function ProductFormPage() {
   const [useVariants, setUseVariants] = useState(false);
   const [seoOpen, setSeoOpen] = useState(false);
   const [slugTouched, setSlugTouched] = useState(false);
+  const [commissionPercent, setCommissionPercent] = useState(0);
+
+  useEffect(() => {
+    if (!scope.partner) return;
+    void api<{ percent: number }>("/partner/commission")
+      .then((row) => setCommissionPercent(Number(row.percent) || 0))
+      .catch(() => setCommissionPercent(0));
+  }, [scope.partner]);
 
   useEffect(() => {
     let cancelled = false;
@@ -189,7 +200,7 @@ export function ProductFormPage() {
         let cats = await api<Category[]>("/categories?rootsOnly=true&type=0&activeOnly=true");
         if (cancelled) return;
         if (isEdit && id) {
-          const product = await api<ProductDetail>(`/products/${id}`);
+          const product = await api<ProductDetail>(isEdit && scope.partner ? `${scope.productsApi}/${id}` : `/products/${id}`);
           if (cancelled) return;
           const mapped = mapDetailToForm(product);
           cats = mergeCategoryOption(cats, mapped.categoryId, product.categoryName);
@@ -201,8 +212,10 @@ export function ProductFormPage() {
         } else {
           setRoots(cats);
           setLockedSubName(null);
-          if (cats[0]) {
-            setForm((prev) => ({ ...prev, categoryId: cats[0].id }));
+          const preferred =
+            (scope.partner ? cats.find((c) => /nursery/i.test(c.name)) : undefined) ?? cats[0];
+          if (preferred) {
+            setForm((prev) => ({ ...prev, categoryId: preferred.id }));
           }
         }
       } catch (caught) {
@@ -357,13 +370,13 @@ export function ProductFormPage() {
           .map((h, index) => ({ text: h.text.trim(), sortOrder: h.sortOrder ?? index })),
       };
       if (isEdit && id) {
-        await api(`/admin/products/${id}`, { method: "PUT", body: payload });
+        await api(`${scope.productsApi}/${id}`, { method: "PUT", body: payload });
         toast.success("Product saved.");
-        navigate("/products");
+        navigate(scope.productsListPath);
       } else {
-        const created = await api<ProductDetail>("/admin/products", { method: "POST", body: payload });
+        const created = await api<ProductDetail>(scope.productsApi, { method: "POST", body: payload });
         toast.success("Product created.");
-        navigate(`/products/${created.id}`);
+        navigate(scope.productEditPath(created.id));
       }
     } catch (caught) {
       const message = getErrorMessage(caught, "Unable to save product");
@@ -386,7 +399,7 @@ export function ProductFormPage() {
         title={isEdit ? "Edit product" : "New product"}
         subtitle="One scrollable form for catalog essentials."
         actions={
-          <Link className="outline-button" to="/products">
+          <Link className="outline-button" to={scope.productsListPath}>
             Back to list
           </Link>
         }
@@ -591,6 +604,9 @@ export function ProductFormPage() {
               />
             </label>
           </div>
+          {scope.partner && (
+            <CommissionCallout sellingPrice={form.sellingPrice || form.price} percent={commissionPercent} />
+          )}
         </section>
 
         <section className="panel form-section">

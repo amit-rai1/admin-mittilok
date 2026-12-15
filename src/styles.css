@@ -1408,6 +1408,7 @@ button.table-row {
 .sticky-actions {
   position: sticky;
   bottom: 12px;
+  z-index: 1400;
   gap: 10px;
   background: #ffffffee;
   border: 1px solid var(--line);
@@ -1825,4 +1826,56 @@ button.table-row {
   .traffic-filters {
     grid-template-columns: 1fr;
   }
+}
+
+.nursery-profile {
+  display: grid;
+  gap: 4px;
+}
+
+.nursery-hero {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.nursery-hero h2 {
+  margin: 0;
+  font-size: 22px;
+  letter-spacing: -0.04em;
+}
+
+.nursery-hero-meta {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.nursery-pin {
+  display: grid;
+  gap: 2px;
+  min-width: 140px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #eef6ef;
+}
+
+.nursery-pin small {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #3b6045;
+}
+
+.nursery-pin strong {
+  font-size: 20px;
+  letter-spacing: 0.04em;
+}
+
+.nursery-pin span {
+  font-size: 12px;
+  color: var(--muted);
 }

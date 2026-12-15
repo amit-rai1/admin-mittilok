@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { Link } from "react-router-dom";
 import { ErrorBanner, LoadingState, PageHeader } from "../../components/Layout";
-import { api, type PartnerNursery } from "../../lib/api";
+import { api, statusClass, type PartnerNursery } from "../../lib/api";
 import { useAuth } from "../../context/AuthContext";
 
 type FormState = {
@@ -91,64 +92,104 @@ export function PartnerNurseryPage() {
     }
   }
 
+  const title = profile?.businessName || user?.partnerName || "My nursery";
+
   return (
     <>
       <PageHeader
-        title={profile?.businessName || user?.partnerName || "My nursery"}
-        subtitle="This is your partner workspace on the same Admin login. Listings and fulfilment will appear here in later phases."
+        title="My nursery"
+        subtitle="This profile and pincode decide which logged-in shoppers see your catalog."
+        actions={
+          <Link className="outline-button" to="/">
+            Back to dashboard
+          </Link>
+        }
       />
       <ErrorBanner message={error} />
       {message && <div className="success">{message}</div>}
       {loading ? (
         <LoadingState />
       ) : (
-        <form className="panel" style={{ display: "grid", gap: 12, padding: 16, maxWidth: 720 }} onSubmit={(e) => void onSubmit(e)}>
-          {profile && (
-            <p className="muted" style={{ margin: 0 }}>
-              Status: {profile.statusName} · {profile.email}
-            </p>
-          )}
-          <label>
-            Nursery / business name
-            <input required value={form.businessName} onChange={(e) => setForm({ ...form, businessName: e.target.value })} />
-          </label>
-          <label>
-            Owner name
-            <input required value={form.ownerName} onChange={(e) => setForm({ ...form, ownerName: e.target.value })} />
-          </label>
-          <label>
-            Phone
-            <input required value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
-          </label>
-          <label>
-            Address
-            <input required value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} />
-          </label>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 140px", gap: 10 }}>
-            <label>
-              City
-              <input required value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} />
-            </label>
-            <label>
-              State
-              <input required value={form.state} onChange={(e) => setForm({ ...form, state: e.target.value })} />
-            </label>
-            <label>
-              Pincode
-              <input required value={form.pincode} onChange={(e) => setForm({ ...form, pincode: e.target.value })} />
-            </label>
+        <form className="nursery-profile" onSubmit={(e) => void onSubmit(e)}>
+          <section className="panel nursery-hero">
+            <div>
+              <p className="kicker">Partner workspace</p>
+              <h2>{title}</h2>
+              <p className="muted" style={{ margin: "6px 0 0" }}>
+                {profile?.email}
+              </p>
+            </div>
+            <div className="nursery-hero-meta">
+              {profile && <span className={statusClass(profile.statusName)}>{profile.statusName}</span>}
+              <div className="nursery-pin">
+                <small>Serving PIN</small>
+                <strong>{form.pincode || "—"}</strong>
+                <span>
+                  {form.city}
+                  {form.state ? `, ${form.state}` : ""}
+                </span>
+              </div>
+            </div>
+          </section>
+
+          <div className="dashboard-grid">
+            <section className="panel form-section">
+              <h3>Contact</h3>
+              <div className="form-grid">
+                <label className="span-2">
+                  Nursery / business name
+                  <input required value={form.businessName} onChange={(e) => setForm({ ...form, businessName: e.target.value })} />
+                </label>
+                <label>
+                  Owner name
+                  <input required value={form.ownerName} onChange={(e) => setForm({ ...form, ownerName: e.target.value })} />
+                </label>
+                <label>
+                  Phone
+                  <input required value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
+                </label>
+                <label className="span-2">
+                  GSTIN (optional)
+                  <input value={form.gstin} onChange={(e) => setForm({ ...form, gstin: e.target.value })} />
+                </label>
+                <label className="span-2">
+                  About the nursery
+                  <textarea rows={4} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
+                </label>
+              </div>
+            </section>
+
+            <section className="panel form-section">
+              <h3>Location</h3>
+              <p className="muted" style={{ marginTop: 0 }}>
+                Exact 6-digit PIN must match a shopper’s saved address for them to see only your listings.
+              </p>
+              <div className="form-grid">
+                <label className="span-2">
+                  Address
+                  <input required value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} />
+                </label>
+                <label>
+                  City
+                  <input required value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} />
+                </label>
+                <label>
+                  State
+                  <input required value={form.state} onChange={(e) => setForm({ ...form, state: e.target.value })} />
+                </label>
+                <label>
+                  Pincode
+                  <input required value={form.pincode} onChange={(e) => setForm({ ...form, pincode: e.target.value })} maxLength={6} />
+                </label>
+              </div>
+            </section>
           </div>
-          <label>
-            GSTIN (optional)
-            <input value={form.gstin} onChange={(e) => setForm({ ...form, gstin: e.target.value })} />
-          </label>
-          <label>
-            About the nursery
-            <textarea rows={4} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
-          </label>
-          <button className="primary-button" disabled={saving} type="submit">
-            {saving ? "Saving…" : "Save profile"}
-          </button>
+
+          <div className="form-actions">
+            <button className="primary-button" disabled={saving} type="submit">
+              {saving ? "Saving…" : "Save profile"}
+            </button>
+          </div>
         </form>
       )}
     </>

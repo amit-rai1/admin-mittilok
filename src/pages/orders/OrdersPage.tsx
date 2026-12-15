@@ -12,8 +12,10 @@ import {
   type Order,
   type PagedResult,
 } from "../../lib/api";
+import { usePartnerScope } from "../../lib/partnerScope";
 
 export function OrdersPage() {
+  const scope = usePartnerScope();
   const [query, setQuery] = useState("");
   const [appliedQuery, setAppliedQuery] = useState("");
   const [status, setStatus] = useState("");
@@ -32,7 +34,7 @@ export function OrdersPage() {
         const params = new URLSearchParams({ page: String(page), pageSize: String(pageSize) });
         if (status !== "") params.set("status", status);
         if (appliedQuery.trim()) params.set("search", appliedQuery.trim());
-        const result = await api<PagedResult<Order>>(`/admin/orders?${params}`);
+        const result = await api<PagedResult<Order>>(`${scope.ordersApi}?${params}`);
         if (!cancelled) setData(result);
       } catch (caught) {
         if (!cancelled) setError(caught instanceof Error ? caught.message : "Unable to load orders");
@@ -44,11 +46,11 @@ export function OrdersPage() {
     return () => {
       cancelled = true;
     };
-  }, [page, pageSize, status, appliedQuery]);
+  }, [page, pageSize, status, appliedQuery, scope.ordersApi]);
 
   return (
     <>
-      <PageHeader title="Orders" subtitle="Search by order number, customer name or phone." />
+      <PageHeader title="Orders" subtitle={scope.partner ? "Orders placed with your nursery." : "Search by order number, customer name or phone."} />
       <ListToolbar
         query={query}
         onQueryChange={setQuery}
@@ -93,7 +95,7 @@ export function OrdersPage() {
             <span>Status</span>
           </div>
           {(data?.items ?? []).map((order) => (
-            <Link className="table-row cols-6 link-row" key={order.id} to={`/orders/${order.id}`}>
+            <Link className="table-row cols-6 link-row" key={order.id} to={scope.orderDetailPath(order.id)}>
               <strong>{order.orderNumber}</strong>
               <span>{formatDateIst(order.createdAt)}</span>
               <span>{order.itemCount}</span>

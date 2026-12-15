@@ -22,6 +22,7 @@ export function SettingsPage() {
   const [shippingCharge, setShippingCharge] = useState("79");
   const [freeShippingThreshold, setFreeShippingThreshold] = useState("999");
   const [marketplaceEnabled, setMarketplaceEnabled] = useState(false);
+  const [adminCommissionPercent, setAdminCommissionPercent] = useState("10");
 
   async function load(nextGroup = group) {
     setLoading(true);
@@ -42,6 +43,8 @@ export function SettingsPage() {
       }
       const marketplace = list.find((item) => item.key === "marketplace.enabled");
       if (marketplace) setMarketplaceEnabled(marketplace.value === "true");
+      const commission = list.find((item) => item.key === "marketplace.adminCommissionPercent");
+      if (commission) setAdminCommissionPercent(commission.value ?? "10");
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Unable to load settings");
     } finally {
@@ -140,8 +143,15 @@ export function SettingsPage() {
     setSaving(true);
     setError("");
     setMessage("");
+    const percent = Number(adminCommissionPercent);
+    if (!Number.isFinite(percent) || percent < 0 || percent > 100) {
+      setError("Enter a MittiLok admin percent between 0 and 100.");
+      setSaving(false);
+      return;
+    }
     try {
       const existing = items.find((item) => item.key === "marketplace.enabled");
+      const commissionExisting = items.find((item) => item.key === "marketplace.adminCommissionPercent");
       await api("/admin/settings", {
         method: "PUT",
         body: {
@@ -151,7 +161,16 @@ export function SettingsPage() {
           group: existing?.group || "Marketplace",
         },
       });
-      setMessage("Marketplace setting saved. Shop listing mode still uses the current catalogue until later phases.");
+      await api("/admin/settings", {
+        method: "PUT",
+        body: {
+          id: commissionExisting?.id ?? 0,
+          key: "marketplace.adminCommissionPercent",
+          value: String(percent),
+          group: commissionExisting?.group || "Marketplace",
+        },
+      });
+      setMessage("Marketplace settings saved. Partners see the admin percent on add and adopt product.");
       await load();
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Unable to save marketplace setting");
@@ -274,7 +293,8 @@ export function SettingsPage() {
       <section className="panel" style={{ marginBottom: 16, display: "grid", gap: 10, padding: 16 }}>
         <h3 style={{ margin: 0 }}>Marketplace</h3>
         <p className="muted" style={{ margin: 0 }}>
-          Partner applications are always available. Turning this on is the flag for later shop dual-mode (platform + partner listings). It does not change checkout yet.
+          Partner applications are always available. The admin percent is shown on partner add-product and Add from
+          MittiLok. It does not change checkout yet.
         </p>
         <label style={{ display: "flex", gap: 8, alignItems: "center" }}>
           <input
@@ -284,9 +304,21 @@ export function SettingsPage() {
           />
           marketplace.enabled
         </label>
-        <div>
+        <div style={{ display: "flex", gap: 10, alignItems: "end", flexWrap: "wrap" }}>
+          <label style={{ display: "grid", gap: 4 }}>
+            <span className="muted">MittiLok admin %</span>
+            <input
+              type="number"
+              min={0}
+              max={100}
+              step="0.1"
+              value={adminCommissionPercent}
+              onChange={(e) => setAdminCommissionPercent(e.target.value)}
+              style={{ maxWidth: 160 }}
+            />
+          </label>
           <button type="button" className="primary-button" disabled={saving} onClick={() => void saveMarketplace()}>
-            Save marketplace flag
+            Save marketplace
           </button>
         </div>
       </section>

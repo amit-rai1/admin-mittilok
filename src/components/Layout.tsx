@@ -36,7 +36,22 @@ type NavGroup = { label?: string; items: NavItem[] };
 
 const PARTNER_NAV: NavGroup[] = [
   {
-    items: [{ to: "/", label: "My nursery", icon: Store }],
+    items: [
+      { to: "/", label: "Dashboard", icon: LayoutDashboard },
+      { to: "/partner/nursery", label: "My nursery", icon: Store },
+    ],
+  },
+  {
+    label: "Catalog",
+    items: [
+      { to: "/partner/products", label: "My products", icon: Package },
+      { to: "/partner/adopt", label: "Add from MittiLok", icon: Layers },
+      { to: "/partner/products/new", label: "Add new product", icon: Package },
+    ],
+  },
+  {
+    label: "Orders",
+    items: [{ to: "/partner/orders", label: "Orders", icon: ShoppingBag }],
   },
 ];
 
@@ -140,6 +155,10 @@ const TITLE_MAP: Record<string, string> = {
   "/partners": "Partner nurseries",
   "/partners/:id/kyc": "Seller verification",
   "/partner/nursery": "My nursery",
+  "/partner/products": "My products",
+  "/partner/products/new": "New product",
+  "/partner/adopt": "Add from MittiLok",
+  "/partner/orders": "Orders",
 };
 
 export function Layout() {
@@ -151,8 +170,10 @@ export function Layout() {
 
   const title = useMemo(() => {
     if (location.pathname.startsWith("/products/") && location.pathname !== "/products/new") return "Edit product";
+    if (location.pathname.startsWith("/partner/products/") && location.pathname !== "/partner/products/new") return "Edit product";
     if (location.pathname === "/orders/returns") return "Returns";
     if (location.pathname.startsWith("/orders/")) return "Order detail";
+    if (location.pathname.startsWith("/partner/orders/")) return "Order detail";
     return TITLE_MAP[location.pathname] ?? "Admin";
   }, [location.pathname]);
 

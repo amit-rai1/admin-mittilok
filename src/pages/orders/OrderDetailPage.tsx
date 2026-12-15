@@ -10,9 +10,11 @@ import {
   statusClass,
   type OrderDetail,
 } from "../../lib/api";
+import { usePartnerScope } from "../../lib/partnerScope";
 
 export function OrderDetailPage() {
   const { id } = useParams();
+  const scope = usePartnerScope();
   const [order, setOrder] = useState<OrderDetail | null>(null);
   const [status, setStatus] = useState(0);
   const [note, setNote] = useState("");
@@ -27,7 +29,7 @@ export function OrderDetailPage() {
     setLoading(true);
     setError("");
     try {
-      const data = await api<OrderDetail>(`/admin/orders/${id}`);
+      const data = await api<OrderDetail>(`${scope.ordersApi}/${id}`);
       setOrder(data);
       setStatus(data.orderStatus);
       setTrackingNumber(data.trackingNumber ?? "");
@@ -49,7 +51,7 @@ export function OrderDetailPage() {
     setSaving(true);
     setError("");
     try {
-      const updated = await api<OrderDetail>(`/admin/orders/${id}/status`, {
+      const updated = await api<OrderDetail>(`${scope.ordersApi}/${id}/status`, {
         method: "PUT",
         body: { status, note, trackingNumber, deliveryPartner },
       });
@@ -71,7 +73,7 @@ export function OrderDetailPage() {
         title={order.orderNumber}
         subtitle={`Placed ${formatDateIst(order.createdAt)}`}
         actions={
-          <Link className="outline-button" to="/orders">
+          <Link className="outline-button" to={scope.ordersListPath}>
             Back to orders
           </Link>
         }

@@ -15,9 +15,12 @@ import {
   type ProductListItem,
 } from "../../lib/api";
 import { toast } from "../../lib/toast";
+import { usePartnerScope } from "../../lib/partnerScope";
+import { CommissionCallout } from "../../components/CommissionCallout";
 
 export function ProductsPage() {
   const navigate = useNavigate();
+  const scope = usePartnerScope();
   const [query, setQuery] = useState("");
   const [categoryId, setCategoryId] = useState<number | "">("");
   const [subCategoryId, setSubCategoryId] = useState<number | "">("");
@@ -31,6 +34,7 @@ export function ProductsPage() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState<number | null>(null);
+  const [commissionPercent, setCommissionPercent] = useState(0);
 
   useEffect(() => {
     void api<Category[]>("/categories?rootsOnly=true&type=0&activeOnly=true")
@@ -64,7 +68,8 @@ export function ProductsPage() {
       if (subCategoryId) params.set("subCategoryId", String(subCategoryId));
       if (status) params.set("status", status);
       if (stock) params.set("stock", stock);
-      setData(await api<PagedResult<ProductListItem>>(`/products?${params}`));
+      if (!scope.partner) params.set("includeAllSellers", "true");
+      setData(await api<PagedResult<ProductListItem>>(`${scope.productsListApi}?${params}`));
     } catch (caught) {
       const message = getErrorMessage(caught, "Unable to load products");
       setError(message);
@@ -78,6 +83,13 @@ export function ProductsPage() {
     void load(page);
   }, [page, pageSize]);
 
+  useEffect(() => {
+    if (!scope.partner) return;
+    void api<{ percent: number }>("/partner/commission")
+      .then((row) => setCommissionPercent(Number(row.percent) || 0))
+      .catch(() => setCommissionPercent(0));
+  }, [scope.partner]);
+
   function applyFilters() {
     setPage(1);
     void load(1);
@@ -87,9 +99,9 @@ export function ProductsPage() {
     setBusyId(id);
     setError("");
     try {
-      const copy = await api<ProductDetail>(`/admin/products/${id}/duplicate`, { method: "POST" });
+      const copy = await api<ProductDetail>(`${scope.productsApi}/${id}/duplicate`, { method: "POST" });
       toast.success("Product duplicated.");
-      navigate(`/products/${copy.id}`);
+      navigate(scope.productEditPath(copy.id));
     } catch (caught) {
       const message = getErrorMessage(caught, "Unable to duplicate product");
       setError(message);
@@ -108,7 +120,7 @@ export function ProductsPage() {
         item.status === "Active" || item.status === "OutOfStock"
           ? PRODUCT_STATUS.Inactive
           : PRODUCT_STATUS.Active;
-      await api(`/admin/products/${item.id}`, {
+      await api(`${scope.productsApi}/${item.id}`, {
         method: "PUT",
         body: {
           sku: detail.sku,
@@ -163,7 +175,7 @@ export function ProductsPage() {
     if (!window.confirm("Delete this product?")) return;
     setBusyId(id);
     try {
-      await api(`/admin/products/${id}`, { method: "DELETE" });
+      await api(`${scope.productsApi}/${id}`, { method: "DELETE" });
       toast.success("Product deleted.");
       await load(page);
     } catch (caught) {
@@ -178,10 +190,10 @@ export function ProductsPage() {
   return (
     <>
       <PageHeader
-        title="Products"
-        subtitle="Catalog items including drafts."
+        title={scope.partner ? "My products" : "Products"}
+        subtitle={scope.partner ? "Listings for your nursery only." : "Catalog items including drafts and partner listings."}
         actions={
-          <Link className="primary-button" to="/products/new">
+          <Link className="primary-button" to={scope.productNewPath}>
             + New product
           </Link>
         }
@@ -266,16 +278,22 @@ export function ProductsPage() {
                 {item.categoryName ?? "—"}
                 {item.subCategoryName ? ` / ${item.subCategoryName}` : ""}
               </span>
-              <span>{formatMoney(item.sellingPrice || item.price)}</span>
+              <span>
+                {formatMoney(item.sellingPrice || item.price)}
+                {scope.partner && (
+                  <CommissionCallout sellingPrice={item.sellingPrice || item.price} percent={commissionPercent} />
+                )}
+              </span>
               <div>
                 <span className={item.stockQuantity < 12 ? "critical" : ""}>{item.stockQuantity}</span>
                 <small>{item.stockStatus ?? "—"}</small>
               </div>
               <span className={statusClass(item.status)}>{item.status}</span>
               <div className="row-actions">
-                <Link className="ghost-btn" to={`/products/${item.id}`}>
+                <Link className="ghost-btn" to={scope.productEditPath(item.id)}>
                   Edit
                 </Link>
+                {!scope.partner && (
                 <button
                   type="button"
                   className="ghost-btn"
@@ -284,6 +302,7 @@ export function ProductsPage() {
                 >
                   Duplicate
                 </button>
+                )}
                 <button
                   type="button"
                   className="ghost-btn"

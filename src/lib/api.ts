@@ -249,6 +249,8 @@ export type ProductListItem = {
   stockStatus?: string | null;
   averageRating?: number | null;
   reviewCount: number;
+  partnerNurseryId?: number | null;
+  sellerName?: string | null;
 };
 
 export type ProductDetail = ProductListItem & {
@@ -371,6 +373,37 @@ export type OrderDetail = Order & {
   country: string;
   items: OrderItem[];
   statusHistory: Array<{ status: number; note?: string | null; createdAt: string }>;
+};
+
+export type PartnerSalesDay = {
+  date: string;
+  orderCount: number;
+  revenue: number;
+};
+
+export type PartnerLowStock = {
+  productId: number;
+  name: string;
+  sku: string;
+  stockQuantity: number;
+  lowStockThreshold: number;
+};
+
+export type PartnerDashboard = {
+  businessName: string;
+  city: string;
+  pincode: string;
+  statusName: string;
+  totalProducts: number;
+  activeProducts: number;
+  lowStockProducts: number;
+  totalOrders: number;
+  pendingOrders: number;
+  revenueToday: number;
+  revenueMonth: number;
+  days: PartnerSalesDay[];
+  recentOrders: Order[];
+  lowStock: PartnerLowStock[];
 };
 
 export type InventoryItem = {

@@ -36,6 +36,8 @@ import { NotificationsPage } from "./pages/notifications/NotificationsPage";
 import { PartnersPage } from "./pages/partners/PartnersPage";
 import { PartnerVerificationPage } from "./pages/partners/PartnerVerificationPage";
 import { PartnerNurseryPage } from "./pages/partners/PartnerNurseryPage";
+import { PartnerDashboardPage } from "./pages/partners/PartnerDashboardPage";
+import { PartnerAdoptPage } from "./pages/partners/PartnerAdoptPage";
 import { isPartnerOnly } from "./lib/api";
 
 function Protected({ children }: { children: ReactNode }) {
@@ -47,13 +49,19 @@ function Protected({ children }: { children: ReactNode }) {
 
 function HomeRoute() {
   const { user } = useAuth();
-  if (isPartnerOnly(user)) return <PartnerNurseryPage />;
+  if (isPartnerOnly(user)) return <PartnerDashboardPage />;
   return <DashboardPage />;
 }
 
 function StaffOnly({ children }: { children: ReactNode }) {
   const { user } = useAuth();
   if (isPartnerOnly(user)) return <Navigate to="/" replace />;
+  return children;
+}
+
+function PartnerOnly({ children }: { children: ReactNode }) {
+  const { user } = useAuth();
+  if (!isPartnerOnly(user)) return <Navigate to="/" replace />;
   return children;
 }
 
@@ -71,6 +79,12 @@ export default function App() {
       >
         <Route index element={<HomeRoute />} />
         <Route path="partner/nursery" element={<PartnerNurseryPage />} />
+        <Route path="partner/products" element={<PartnerOnly><ProductsPage /></PartnerOnly>} />
+        <Route path="partner/products/new" element={<PartnerOnly><ProductFormPage /></PartnerOnly>} />
+        <Route path="partner/products/:id" element={<PartnerOnly><ProductFormPage /></PartnerOnly>} />
+        <Route path="partner/adopt" element={<PartnerOnly><PartnerAdoptPage /></PartnerOnly>} />
+        <Route path="partner/orders" element={<PartnerOnly><OrdersPage /></PartnerOnly>} />
+        <Route path="partner/orders/:id" element={<PartnerOnly><OrderDetailPage /></PartnerOnly>} />
         <Route path="partners" element={<StaffOnly><PartnersPage /></StaffOnly>} />
         <Route path="partners/:id/kyc" element={<StaffOnly><PartnerVerificationPage /></StaffOnly>} />
         <Route path="cart-interest/:vertical" element={<StaffOnly><CartInterestPage /></StaffOnly>} />
