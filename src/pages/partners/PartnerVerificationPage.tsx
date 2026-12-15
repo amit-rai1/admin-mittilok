@@ -20,6 +20,7 @@ type Kyc = {
   id: number;
   statusName: string;
   payoutEnabled: boolean;
+  adminCommissionPercent?: number | null;
   canApprove: boolean;
   checksCompleted: number;
   checksRequired: number;
@@ -192,6 +193,7 @@ export function PartnerVerificationPage() {
   const [notes, setNotes] = useState("");
   const [remark, setRemark] = useState("");
   const [busy, setBusy] = useState(false);
+  const [commission, setCommission] = useState("");
   const [previews, setPreviews] = useState<Record<number, string>>({});
 
   async function load() {
@@ -201,6 +203,7 @@ export function PartnerVerificationPage() {
       const row = await api<Kyc>(`/admin/partners/${id}/kyc`);
       setData(row);
       setNotes(row.reviewNotes ?? "");
+      setCommission(row.adminCommissionPercent == null ? "" : String(row.adminCommissionPercent));
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Unable to load KYC");
     }
@@ -225,6 +228,23 @@ export function PartnerVerificationPage() {
       setData(await api<Kyc>(`/admin/partners/${id}/review`, { method: "POST", body: { status, notes } }));
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Review failed");
+    } finally { setBusy(false); }
+  }
+
+  async function saveCommission() {
+    if (!id) return;
+    setBusy(true); setError("");
+    try {
+      const trimmed = commission.trim();
+      const percent = trimmed === "" ? null : Number(trimmed);
+      if (percent != null && (!Number.isFinite(percent) || percent < 0 || percent > 100)) {
+        setError("Commission percent must be between 0 and 100, or empty for the Settings default.");
+        setBusy(false);
+        return;
+      }
+      setData(await api<Kyc>(`/admin/partners/${id}/commission`, { method: "POST", body: { percent } }));
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Commission update failed");
     } finally { setBusy(false); }
   }
 
@@ -292,7 +312,7 @@ export function PartnerVerificationPage() {
     <div className="kyc-review">
       <PageHeader
         title={`Verify ${title}`}
-        subtitle={`${data.statusName} · ${dash(b.constitution)} · ${data.checksCompleted}/${data.checksRequired} checks · Payouts ${data.payoutEnabled ? "on" : "off"}`}
+        subtitle={`${data.statusName} · ${dash(b.constitution)} · ${data.checksCompleted}/${data.checksRequired} checks · Payouts ${data.payoutEnabled ? "on" : "off"} · Admin ${data.adminCommissionPercent ?? "default"}%`}
       />
       <Link className="kyc-review-back" to="/partners">Back to partners</Link>
       <ErrorBanner message={error} />
@@ -443,6 +463,21 @@ export function PartnerVerificationPage() {
       <div className="kyc-sticky">
         <input placeholder="Verification remarks / rejection reason (used on Verify / Reject / Re-upload)" value={remark} onChange={(e) => setRemark(e.target.value)} />
         <textarea placeholder="Overall review notes" rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} />
+        <div style={{ display: "flex", gap: 10, alignItems: "end", flexWrap: "wrap", marginBottom: 8 }}>
+          <label style={{ display: "grid", gap: 4 }}>
+            <span className="muted">MittiLok admin % (empty = Settings default)</span>
+            <input
+              type="number"
+              min={0}
+              max={100}
+              step="0.1"
+              value={commission}
+              onChange={(e) => setCommission(e.target.value)}
+              style={{ maxWidth: 160 }}
+            />
+          </label>
+          <button type="button" className="outline-button" disabled={busy} onClick={() => void saveCommission()}>Save commission</button>
+        </div>
         <div className="kyc-sticky-actions">
           <button type="button" className="outline-button" disabled={busy} onClick={() => void review("UnderReview")}>Under review</button>
           <button type="button" className="primary-button" disabled={busy || !data.canApprove} onClick={() => void review("Approved")}>Approve seller</button>

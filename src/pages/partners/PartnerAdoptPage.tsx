@@ -132,7 +132,7 @@ export function PartnerAdoptPage() {
                   onChange={(e) => setPriceById((prev) => ({ ...prev, [item.id]: e.target.value }))}
                 />
                 <CommissionCallout
-                  sellingPrice={Number(priceById[item.id] ?? item.sellingPrice || item.price)}
+                  sellingPrice={Number(priceById[item.id] ?? (item.sellingPrice || item.price))}
                   percent={commissionPercent}
                 />
               </div>

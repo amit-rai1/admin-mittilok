@@ -47,7 +47,7 @@ export function PartnersPage() {
             <div className="table-row cols-6" key={row.id}>
               <div>
                 <strong><Link to={`/partners/${row.id}/kyc`}>{row.businessName}</Link></strong>
-                <div className="muted">{row.ownerName}{row.isPlatformOwned ? " · Platform" : ""}{row.payoutEnabled ? " · Payouts on" : ""}</div>
+                <div className="muted">{row.ownerName}{row.isPlatformOwned ? " · Platform" : ""}{row.payoutEnabled ? " · Payouts on" : ""}{row.adminCommissionPercent != null ? ` · ${row.adminCommissionPercent}%` : ""}</div>
               </div>
               <span>
                 {row.email}
