@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ErrorBanner, LoadingState, PageHeader } from "../../components/Layout";
-import { api, formatDate, getApiOrigin, getToken, mediaUrl } from "../../lib/api";
+import { api, formatDate, getApiOrigin, getErrorMessage, getToken, mediaUrl } from "../../lib/api";
+import { toast } from "../../lib/toast";
 
 type Check = { type: string; typeName: string; status: string; remarks?: string | null; verifiedOn?: string | null };
 type Doc = { id: number; documentType: string; originalFileName?: string | null; status: string; adminRemarks?: string | null };
@@ -226,8 +227,26 @@ export function PartnerVerificationPage() {
     setBusy(true); setError("");
     try {
       setData(await api<Kyc>(`/admin/partners/${id}/review`, { method: "POST", body: { status, notes } }));
+      if (status === "UnderReview") toast.success("Application marked under review.");
+      else toast.success(`Application marked ${status}. An email with login credentials was sent to the nursery.`);
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Review failed");
+      setError(getErrorMessage(caught, "Review failed"));
+    } finally { setBusy(false); }
+  }
+
+  async function resubmit() {
+    if (!id) return;
+    const ok = window.confirm(
+      "This clears the KYC form so the supplier can start Sell with us again with the same email and mobile. Continue?",
+    );
+    if (!ok) return;
+    setBusy(true); setError("");
+    try {
+      setData(await api<Kyc>(`/admin/partners/${id}/kyc/resubmit`, { method: "POST" }));
+      toast.success("Application reopened. Login credentials were emailed to the nursery.");
+    } catch (caught) {
+      setError(getErrorMessage(caught, "Unable to reopen application"));
+      toast.error(getErrorMessage(caught, "Unable to reopen application"));
     } finally { setBusy(false); }
   }
 
@@ -484,6 +503,9 @@ export function PartnerVerificationPage() {
           <button type="button" className="outline-button" disabled={busy} onClick={() => void review("ActionRequired")}>Action required</button>
           <button type="button" className="outline-button" disabled={busy} onClick={() => void review("Rejected")}>Reject</button>
           <button type="button" className="outline-button" disabled={busy} onClick={() => void review("Suspended")}>Suspend</button>
+          {data.statusName !== "Approved" && data.statusName !== "Suspended" ? (
+            <button type="button" className="outline-button" disabled={busy} onClick={() => void resubmit()}>Resubmit application</button>
+          ) : null}
           <button type="button" className="outline-button" disabled={busy} onClick={() => void payout(true)}>Enable payouts</button>
           <button type="button" className="outline-button" disabled={busy} onClick={() => void payout(false)}>Disable payouts</button>
         </div>

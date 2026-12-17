@@ -256,6 +256,7 @@ export function ProductsPage() {
                   ))}
                 </select>
                 <input
+                  className="filter-input pin-filter"
                   placeholder="Nursery PIN"
                   value={nurseryPin}
                   onChange={(e) => setNurseryPin(e.target.value.replace(/\D/g, "").slice(0, 6))}
