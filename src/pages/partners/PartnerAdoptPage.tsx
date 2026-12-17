@@ -16,6 +16,7 @@ export function PartnerAdoptPage() {
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState<number | null>(null);
   const [stockById, setStockById] = useState<Record<number, string>>({});
+  const [priceById, setPriceById] = useState<Record<number, string>>({});
   const [commissionPercent, setCommissionPercent] = useState(0);
 
   useEffect(() => {
@@ -53,10 +54,12 @@ export function PartnerAdoptPage() {
     setError("");
     try {
       const stock = Number(stockById[item.id]);
+      const price = Number(priceById[item.id] ?? item.sellingPrice || item.price);
       const created = await api<ProductDetail>("/partner/products/adopt", {
         method: "POST",
         body: {
           sourceProductId: item.id,
+          sellingPrice: Number.isFinite(price) && price > 0 ? price : item.sellingPrice || item.price,
           stockQuantity: Number.isFinite(stock) && stock >= 0 ? Math.floor(stock) : item.stockQuantity,
         },
       });
@@ -75,7 +78,7 @@ export function PartnerAdoptPage() {
     <>
       <PageHeader
         title="Add from MittiLok"
-        subtitle={`Copy a live catalog SKU into your nursery at the MittiLok price. Stock is yours to set. MittiLok admin ${commissionPercent}% applies to the selling price (informational; checkout is unchanged).`}
+        subtitle={`Copy a live catalog SKU into your nursery. Price, stock, images and copy are yours after adopt. MittiLok admin ${commissionPercent}% applies to your selling price (informational).`}
         actions={
           <Link className="outline-button" to="/partner/products">
             Back to catalog
@@ -106,8 +109,8 @@ export function PartnerAdoptPage() {
             <span>Image</span>
             <span>Name</span>
             <span>MittiLok price</span>
+            <span>Your price</span>
             <span>Stock</span>
-            <span />
             <span>Actions</span>
           </div>
           {(data?.items ?? []).map((item) => (
@@ -129,10 +132,16 @@ export function PartnerAdoptPage() {
               <input
                 type="number"
                 min={0}
+                step="0.01"
+                value={priceById[item.id] ?? String(item.sellingPrice || item.price)}
+                onChange={(e) => setPriceById((prev) => ({ ...prev, [item.id]: e.target.value }))}
+              />
+              <input
+                type="number"
+                min={0}
                 value={stockById[item.id] ?? String(item.stockQuantity)}
                 onChange={(e) => setStockById((prev) => ({ ...prev, [item.id]: e.target.value }))}
               />
-              <span />
               <div className="row-actions">
                 <button type="button" className="ghost-btn" disabled={busyId === item.id} onClick={() => void adopt(item)}>
                   Add to my nursery

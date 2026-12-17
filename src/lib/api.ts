@@ -96,6 +96,10 @@ export type PartnerNursery = {
   reviewNotes?: string | null;
   createdAt: string;
   reviewedAt?: string | null;
+  storeSlug?: string | null;
+  storeBanner?: string | null;
+  storeVisible?: boolean;
+  profileImage?: string | null;
 };
 
 export type AuthResponse = {
@@ -346,6 +350,9 @@ export type Order = {
   trackingNumber?: string | null;
   createdAt: string;
   itemCount: number;
+  partnerNurseryId?: number | null;
+  parentOrderId?: number | null;
+  sellerName?: string | null;
 };
 
 export type OrderItem = {
@@ -376,6 +383,7 @@ export type OrderDetail = Order & {
   country: string;
   items: OrderItem[];
   statusHistory: Array<{ status: number; note?: string | null; createdAt: string }>;
+  children?: OrderDetail[];
 };
 
 export type PartnerSalesDay = {
@@ -420,6 +428,8 @@ export type InventoryItem = {
   soldQuantity: number;
   lowStockThreshold: number;
   isLowStock: boolean;
+  partnerNurseryId?: number | null;
+  sellerName?: string | null;
 };
 
 export type Coupon = {

@@ -11,6 +11,7 @@ import {
   statusClass,
   type Category,
   type PagedResult,
+  type PartnerNursery,
   type ProductDetail,
   type ProductListItem,
 } from "../../lib/api";
@@ -26,6 +27,9 @@ export function ProductsPage() {
   const [subCategoryId, setSubCategoryId] = useState<number | "">("");
   const [status, setStatus] = useState("");
   const [stock, setStock] = useState("");
+  const [nurseryId, setNurseryId] = useState<number | "">("");
+  const [nurseryPin, setNurseryPin] = useState("");
+  const [nurseries, setNurseries] = useState<PartnerNursery[]>([]);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
   const [roots, setRoots] = useState<Category[]>([]);
@@ -41,6 +45,13 @@ export function ProductsPage() {
       .then(setRoots)
       .catch(() => setRoots([]));
   }, []);
+
+  useEffect(() => {
+    if (scope.partner) return;
+    void api<PartnerNursery[]>("/admin/partners")
+      .then(setNurseries)
+      .catch(() => setNurseries([]));
+  }, [scope.partner]);
 
   useEffect(() => {
     if (!categoryId) {
@@ -69,6 +80,8 @@ export function ProductsPage() {
       if (status) params.set("status", status);
       if (stock) params.set("stock", stock);
       if (!scope.partner) params.set("includeAllSellers", "true");
+      if (!scope.partner && nurseryId !== "") params.set("partnerNurseryId", String(nurseryId));
+      if (!scope.partner && nurseryPin.trim().length >= 6) params.set("nurseryPincode", nurseryPin.trim());
       setData(await api<PagedResult<ProductListItem>>(`${scope.productsListApi}?${params}`));
     } catch (caught) {
       const message = getErrorMessage(caught, "Unable to load products");
@@ -233,6 +246,22 @@ export function ProductsPage() {
               <option value="lowstock">Low stock</option>
               <option value="outofstock">Out of stock</option>
             </select>
+            {!scope.partner && (
+              <>
+                <select value={nurseryId} onChange={(e) => setNurseryId(e.target.value ? Number(e.target.value) : "")}>
+                  <option value="">All sellers</option>
+                  <option value={0}>MittiLok</option>
+                  {nurseries.map((n) => (
+                    <option key={n.id} value={n.id}>{n.businessName}</option>
+                  ))}
+                </select>
+                <input
+                  placeholder="Nursery PIN"
+                  value={nurseryPin}
+                  onChange={(e) => setNurseryPin(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                />
+              </>
+            )}
           </>
         }
         onApply={applyFilters}
@@ -242,6 +271,8 @@ export function ProductsPage() {
           setSubCategoryId("");
           setStatus("");
           setStock("");
+          setNurseryId("");
+          setNurseryPin("");
           setPage(1);
           void load(1);
         }}
@@ -252,9 +283,10 @@ export function ProductsPage() {
         <LoadingState />
       ) : (
         <section className="panel data-table">
-          <div className="table-head cols-7">
+          <div className="table-head cols-8">
             <span>Image</span>
             <span>Name</span>
+            <span>Seller</span>
             <span>Category</span>
             <span>Price</span>
             <span>Stock</span>
@@ -262,7 +294,7 @@ export function ProductsPage() {
             <span>Actions</span>
           </div>
           {(data?.items ?? []).map((item) => (
-            <div className="table-row cols-7" key={item.id}>
+            <div className="table-row cols-8" key={item.id}>
               <div className="thumb-cell">
                 {item.thumbnail ? (
                   <img src={mediaUrl(item.thumbnail)} alt="" />
@@ -274,6 +306,7 @@ export function ProductsPage() {
                 <strong>{item.name}</strong>
                 <small>{item.sku}</small>
               </div>
+              <span>{item.sellerName ?? (item.partnerNurseryId ? "Partner" : "MittiLok")}</span>
               <span>
                 {item.categoryName ?? "—"}
                 {item.subCategoryName ? ` / ${item.subCategoryName}` : ""}

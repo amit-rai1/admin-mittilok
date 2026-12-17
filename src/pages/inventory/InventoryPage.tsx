@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { EmptyState, ErrorBanner, ListToolbar, LoadingState, PageHeader, Pagination } from "../../components/Layout";
 import { resultRange, DEFAULT_PAGE_SIZE } from "../../lib/listPaging";
-import { api, type InventoryItem, type PagedResult } from "../../lib/api";
+import { api, type InventoryItem, type PagedResult, type PartnerNursery } from "../../lib/api";
 
 export function InventoryPage() {
   const [query, setQuery] = useState("");
@@ -16,6 +16,15 @@ export function InventoryPage() {
   const [qty, setQty] = useState("0");
   const [notes, setNotes] = useState("");
   const [saving, setSaving] = useState(false);
+  const [nurseryId, setNurseryId] = useState<number | "">("");
+  const [nurseryPin, setNurseryPin] = useState("");
+  const [nurseries, setNurseries] = useState<PartnerNursery[]>([]);
+
+  useEffect(() => {
+    void api<PartnerNursery[]>("/admin/partners")
+      .then(setNurseries)
+      .catch(() => setNurseries([]));
+  }, []);
 
   async function load() {
     setLoading(true);
@@ -24,6 +33,8 @@ export function InventoryPage() {
       const params = new URLSearchParams({ page: String(page), pageSize: String(pageSize) });
       if (lowOnly) params.set("lowStockOnly", "true");
       if (appliedQuery.trim()) params.set("query", appliedQuery.trim());
+      if (nurseryId !== "") params.set("partnerNurseryId", String(nurseryId));
+      if (nurseryPin.trim().length >= 6) params.set("nurseryPincode", nurseryPin.trim());
       setData(await api<PagedResult<InventoryItem>>(`/admin/inventory?${params}`));
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Unable to load inventory");
@@ -34,7 +45,7 @@ export function InventoryPage() {
 
   useEffect(() => {
     void load();
-  }, [page, pageSize, lowOnly, appliedQuery]);
+  }, [page, pageSize, lowOnly, appliedQuery, nurseryId, nurseryPin]);
 
   async function onAdjust(event: FormEvent) {
     event.preventDefault();
@@ -67,17 +78,30 @@ export function InventoryPage() {
         onQueryChange={setQuery}
         placeholder="Search product or SKU…"
         filters={
-          <label className="check-row">
+          <>
+            <label className="check-row">
+              <input
+                type="checkbox"
+                checked={lowOnly}
+                onChange={(e) => {
+                  setPage(1);
+                  setLowOnly(e.target.checked);
+                }}
+              />
+              Low stock only
+            </label>
+            <select value={nurseryId} onChange={(e) => { setPage(1); setNurseryId(e.target.value ? Number(e.target.value) : ""); }}>
+              <option value="">All sellers</option>
+              {nurseries.map((n) => (
+                <option key={n.id} value={n.id}>{n.businessName}</option>
+              ))}
+            </select>
             <input
-              type="checkbox"
-              checked={lowOnly}
-              onChange={(e) => {
-                setPage(1);
-                setLowOnly(e.target.checked);
-              }}
+              placeholder="Nursery PIN"
+              value={nurseryPin}
+              onChange={(e) => { setPage(1); setNurseryPin(e.target.value.replace(/\D/g, "").slice(0, 6)); }}
             />
-            Low stock only
-          </label>
+          </>
         }
         onApply={() => {
           setPage(1);
@@ -96,8 +120,9 @@ export function InventoryPage() {
         <LoadingState />
       ) : (
         <section className="panel data-table">
-          <div className="table-head cols-6">
+          <div className="table-head cols-7">
             <span>Product</span>
+            <span>Seller</span>
             <span>SKU</span>
             <span>Available</span>
             <span>Reserved</span>
@@ -105,8 +130,9 @@ export function InventoryPage() {
             <span>Actions</span>
           </div>
           {(data?.items ?? []).map((item) => (
-            <div className="table-row cols-6" key={item.id}>
+            <div className="table-row cols-7" key={item.id}>
               <strong>{item.productName ?? `Product #${item.productId}`}</strong>
+              <span>{item.sellerName ?? "MittiLok"}</span>
               <span>{item.sku}</span>
               <span className={item.isLowStock ? "critical" : ""}>{item.availableQuantity}</span>
               <span>{item.reservedQuantity}</span>

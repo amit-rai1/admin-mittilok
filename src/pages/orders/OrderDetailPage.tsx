@@ -149,9 +149,9 @@ export function OrderDetailPage() {
           <span>Unit</span>
           <span>Line total</span>
         </div>
-        {order.items.map((item) => (
-          <div className="table-row cols-5" key={item.id}>
-            <strong>{item.productName}</strong>
+        {(order.children?.length ? order.children.flatMap((child) => child.items.map((item) => ({ ...item, seller: child.sellerName, ship: child.orderNumber }))) : order.items.map((item) => ({ ...item, seller: order.sellerName, ship: order.orderNumber }))).map((item) => (
+          <div className="table-row cols-5" key={`${item.ship}-${item.id}`}>
+            <strong>{item.productName}{item.seller ? ` · ${item.seller}` : ""}</strong>
             <span>{item.sku}</span>
             <span>{item.quantity}</span>
             <span>{formatMoney(item.unitPrice)}</span>
@@ -159,6 +159,27 @@ export function OrderDetailPage() {
           </div>
         ))}
       </section>
+      {!!order.children?.length && (
+        <section className="panel">
+          <div className="panel-heading">
+            <div>
+              <p className="kicker">Seller shipments</p>
+              <h3>Sub-orders</h3>
+            </div>
+          </div>
+          <div className="stack-list">
+            {order.children.map((child) => (
+              <div className="stack-row" key={child.id}>
+                <div>
+                  <strong><Link to={`${scope.ordersListPath}/${child.id}`}>{child.orderNumber}</Link></strong>
+                  <small>{child.sellerName ?? "Seller"} · {formatMoney(child.grandTotal)}</small>
+                </div>
+                <span>{ORDER_STATUS[child.orderStatus]}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       <section className="panel">
         <div className="panel-heading">
