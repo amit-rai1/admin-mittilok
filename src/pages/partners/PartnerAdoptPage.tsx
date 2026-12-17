@@ -54,7 +54,7 @@ export function PartnerAdoptPage() {
     setError("");
     try {
       const stock = Number(stockById[item.id]);
-      const price = Number(priceById[item.id] ?? item.sellingPrice || item.price);
+      const price = Number(priceById[item.id] ?? (item.sellingPrice || item.price));
       const created = await api<ProductDetail>("/partner/products/adopt", {
         method: "POST",
         body: {
