@@ -252,6 +252,7 @@ export type ProductListItem = {
   reviewCount: number;
   partnerNurseryId?: number | null;
   sellerName?: string | null;
+  sourceProductId?: number | null;
 };
 
 export type ProductDetail = ProductListItem & {
@@ -313,6 +314,7 @@ export type ProductForm = {
   images?: ProductImage[];
   variants?: ProductVariant[];
   highlights?: ProductHighlight[];
+  sourceProductId?: number | null;
 };
 
 export function resolveStockStatus(stock: number, lowStockThreshold = 5) {

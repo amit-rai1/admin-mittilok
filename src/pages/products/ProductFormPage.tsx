@@ -98,6 +98,7 @@ const blank: ProductForm = {
   images: [],
   variants: [],
   highlights: [],
+  sourceProductId: null,
 };
 
 function mapDetailToForm(product: ProductDetail): ProductForm {
@@ -162,6 +163,7 @@ function mapDetailToForm(product: ProductDetail): ProductForm {
       text: h.text,
       sortOrder: h.sortOrder ?? index,
     })),
+    sourceProductId: product.sourceProductId ?? null,
   };
 }
 
@@ -257,6 +259,7 @@ export function ProductFormPage() {
     () => resolveStockStatus(form.stockQuantity, form.lowStockThreshold),
     [form.stockQuantity, form.lowStockThreshold],
   );
+  const priceLocked = Boolean(form.sourceProductId);
 
   function updatePricing(mrp: number, sellingPrice: number) {
     const discount =
@@ -574,12 +577,18 @@ export function ProductFormPage() {
 
         <section className="panel form-section">
           <h3>4. Pricing</h3>
+          {priceLocked ? (
+            <p>
+              <small>MittiLok catalog price is locked on copies. Stock and other details stay editable.</small>
+            </p>
+          ) : null}
           <div className="form-grid">
             <label>
               MRP
               <NumberField
                 min={0}
                 value={form.mrp}
+                disabled={priceLocked}
                 onChange={(n) => updatePricing(n ?? 0, form.sellingPrice)}
               />
             </label>
@@ -588,6 +597,7 @@ export function ProductFormPage() {
               <NumberField
                 min={0}
                 value={form.sellingPrice}
+                disabled={priceLocked}
                 onChange={(n) => updatePricing(form.mrp, n ?? 0)}
               />
             </label>
@@ -679,6 +689,7 @@ export function ProductFormPage() {
                   <NumberField
                     placeholder="Price"
                     value={variant.price}
+                    disabled={priceLocked}
                     onChange={(n) => {
                       const next = [...variants];
                       const price = n ?? 0;

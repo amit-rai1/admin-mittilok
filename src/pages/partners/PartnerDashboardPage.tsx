@@ -179,7 +179,7 @@ export function PartnerDashboardPage() {
             </span>
             <p>
               <strong>Add from MittiLok</strong>
-              <small>Copy a live SKU with your own price and stock</small>
+              <small>Copy a live SKU at the MittiLok price; set your own stock</small>
             </p>
             <Link to="/partner/adopt">Open</Link>
           </div>

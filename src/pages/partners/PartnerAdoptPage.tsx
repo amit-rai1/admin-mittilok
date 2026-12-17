@@ -15,7 +15,6 @@ export function PartnerAdoptPage() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState<number | null>(null);
-  const [priceById, setPriceById] = useState<Record<number, string>>({});
   const [stockById, setStockById] = useState<Record<number, string>>({});
   const [commissionPercent, setCommissionPercent] = useState(0);
 
@@ -25,7 +24,7 @@ export function PartnerAdoptPage() {
       .catch(() => setCommissionPercent(0));
   }, []);
 
-  async function load(nextPage = page) {
+  async function load(nextPage = page, nextQuery = query) {
     setLoading(true);
     setError("");
     try {
@@ -34,7 +33,7 @@ export function PartnerAdoptPage() {
         pageSize: String(pageSize),
         status: "Active",
       });
-      if (query.trim()) params.set("query", query.trim());
+      if (nextQuery.trim()) params.set("query", nextQuery.trim());
       setData(await api<PagedResult<ProductListItem>>(`/products?${params}`));
     } catch (caught) {
       const message = getErrorMessage(caught, "Unable to load MittiLok catalog");
@@ -46,20 +45,18 @@ export function PartnerAdoptPage() {
   }
 
   useEffect(() => {
-    void load(page);
+    void load(page, query);
   }, [page, pageSize]);
 
   async function adopt(item: ProductListItem) {
     setBusyId(item.id);
     setError("");
     try {
-      const selling = Number(priceById[item.id]);
       const stock = Number(stockById[item.id]);
       const created = await api<ProductDetail>("/partner/products/adopt", {
         method: "POST",
         body: {
           sourceProductId: item.id,
-          sellingPrice: Number.isFinite(selling) && selling > 0 ? selling : item.sellingPrice || item.price,
           stockQuantity: Number.isFinite(stock) && stock >= 0 ? Math.floor(stock) : item.stockQuantity,
         },
       });
@@ -78,7 +75,7 @@ export function PartnerAdoptPage() {
     <>
       <PageHeader
         title="Add from MittiLok"
-        subtitle={`Copy a live catalog SKU into your nursery with your own price and stock. MittiLok admin ${commissionPercent}% applies to your selling price (informational; checkout is unchanged).`}
+        subtitle={`Copy a live catalog SKU into your nursery at the MittiLok price. Stock is yours to set. MittiLok admin ${commissionPercent}% applies to the selling price (informational; checkout is unchanged).`}
         actions={
           <Link className="outline-button" to="/partner/products">
             Back to catalog
@@ -91,12 +88,12 @@ export function PartnerAdoptPage() {
         placeholder="Search MittiLok products…"
         onApply={() => {
           setPage(1);
-          void load(1);
+          void load(1, query);
         }}
         onClear={() => {
           setQuery("");
           setPage(1);
-          void load(1);
+          void load(1, "");
         }}
         resultLabel={data ? resultRange(data.page, data.pageSize, data.totalCount) : undefined}
       />
@@ -105,17 +102,16 @@ export function PartnerAdoptPage() {
         <LoadingState />
       ) : (
         <section className="panel data-table">
-          <div className="table-head cols-7">
+          <div className="table-head cols-6">
             <span>Image</span>
             <span>Name</span>
             <span>MittiLok price</span>
-            <span>Your price</span>
             <span>Stock</span>
             <span />
             <span>Actions</span>
           </div>
           {(data?.items ?? []).map((item) => (
-            <div className="table-row cols-7" key={item.id}>
+            <div className="table-row cols-6" key={item.id}>
               <div className="thumb-cell">
                 {item.thumbnail ? <img src={mediaUrl(item.thumbnail)} alt="" /> : <span className="thumb-placeholder">—</span>}
               </div>
@@ -123,16 +119,10 @@ export function PartnerAdoptPage() {
                 <strong>{item.name}</strong>
                 <small>{item.sku}</small>
               </div>
-              <span>{formatMoney(item.sellingPrice || item.price)}</span>
               <div>
-                <input
-                  type="number"
-                  min={1}
-                  value={priceById[item.id] ?? String(item.sellingPrice || item.price)}
-                  onChange={(e) => setPriceById((prev) => ({ ...prev, [item.id]: e.target.value }))}
-                />
+                <span>{formatMoney(item.sellingPrice || item.price)}</span>
                 <CommissionCallout
-                  sellingPrice={Number(priceById[item.id] ?? (item.sellingPrice || item.price))}
+                  sellingPrice={item.sellingPrice || item.price}
                   percent={commissionPercent}
                 />
               </div>
